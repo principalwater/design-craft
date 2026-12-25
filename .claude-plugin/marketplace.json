@@ -1,15 +1,15 @@
 {
   "name": "design-craft",
-  "description": "Modular multi-harness UI/UX design plugin with 8 toggleable skills synthesized from 14 curated upstreams.",
+  "description": "Modular multi-harness UI/UX design plugin with 10 toggleable skills synthesized from 23 curated upstreams.",
   "owner": {
     "name": "design-craft contributors"
   },
   "plugins": [
     {
       "name": "design-craft",
-      "description": "Modular UI/UX design skills: taste, web guidelines, anti-slop, motion, design systems, Apple HIG, Material 3 layouts, and visual storytelling.",
+      "description": "Modular UI/UX design skills: taste, web guidelines, anti-slop, motion, design systems, Apple HIG, Material 3 layouts, visual storytelling, a11y debugging, and generative media.",
       "source": "./",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "design"
     }
   ]

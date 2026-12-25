@@ -212,6 +212,130 @@
       ],
       "license": "CC-BY-4.0",
       "enabled": true
+    },
+    {
+      "id": "google-labs-code-design-md",
+      "component": "design-systems",
+      "kind": "git",
+      "url": "https://github.com/google-labs-code/design.md",
+      "cache_subdir": "design-md",
+      "paths": [
+        "docs/spec.md",
+        "PHILOSOPHY.md",
+        "examples/atmospheric-glass/DESIGN.md",
+        "examples/atmospheric-glass/README.md",
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "google-labs-code-stitch-extract-design-md",
+      "component": "design-systems",
+      "kind": "git",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "cache_subdir": "stitch-skills",
+      "paths": [
+        "plugins/stitch-design/skills/extract-design-md/SKILL.md",
+        "plugins/stitch-design/skills/extract-design-md/references",
+        "plugins/stitch-design/skills/extract-design-md/scripts"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "google-labs-code-stitch-enhance-prompt",
+      "component": "generative-media",
+      "kind": "git",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "cache_subdir": "stitch-skills",
+      "paths": [
+        "plugins/stitch-utilities/skills/enhance-prompt/SKILL.md",
+        "plugins/stitch-utilities/skills/enhance-prompt/references"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "google-chrome-modern-web-guidance",
+      "component": "web-guidelines",
+      "kind": "git",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance",
+      "cache_subdir": "modern-web-guidance",
+      "paths": [
+        "skills/modern-web-guidance/SKILL.md",
+        "skills/modern-web-guidance/guides/accessibility",
+        "skills/modern-web-guidance/guides/css",
+        "skills/modern-web-guidance/guides/forms",
+        "skills/modern-web-guidance/guides/visual-design",
+        "skills/modern-web-guidance/guides/ui-components",
+        "skills/modern-web-guidance/guides/ui-behaviors",
+        "skills/modern-web-guidance/guides/performance"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "chrome-devtools-mcp-a11y-debugging",
+      "component": "a11y-debugging",
+      "kind": "git",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "cache_subdir": "chrome-devtools-mcp",
+      "paths": [
+        "skills/a11y-debugging/SKILL.md",
+        "skills/a11y-debugging/references/a11y-snippets.md"
+      ],
+      "license": "BSD-3-Clause",
+      "enabled": true
+    },
+    {
+      "id": "web-dev-learn-design",
+      "component": "web-guidelines",
+      "kind": "web-doc",
+      "url": "https://web.dev/learn/design",
+      "markdown_url": "https://web.dev/learn/design/welcome.md.txt",
+      "cache_file": "docs/web-dev-learn-design.md",
+      "paths": [
+        "docs/web-dev-learn-design.md"
+      ],
+      "license": "CC-BY-4.0",
+      "enabled": true
+    },
+    {
+      "id": "google-cloud-nano-banana-guide",
+      "component": "generative-media",
+      "kind": "web-doc",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana",
+      "cache_file": "docs/nano-banana-prompting-guide.md",
+      "paths": [
+        "docs/nano-banana-prompting-guide.md"
+      ],
+      "license": "Proprietary-Reference-Only",
+      "enabled": true
+    },
+    {
+      "id": "google-cloud-veo-3-1-guide",
+      "component": "generative-media",
+      "kind": "web-doc",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1",
+      "cache_file": "docs/veo-3-1-prompting-guide.md",
+      "paths": [
+        "docs/veo-3-1-prompting-guide.md"
+      ],
+      "license": "Proprietary-Reference-Only",
+      "enabled": true
+    },
+    {
+      "id": "google-design-ai-era-identity",
+      "component": "design-systems",
+      "kind": "web-doc",
+      "url": "https://design.google/library/google-ai-era-visual-identity",
+      "cache_file": "docs/google-ai-era-visual-identity.md",
+      "paths": [
+        "docs/google-ai-era-visual-identity.md"
+      ],
+      "license": "Proprietary-Reference-Only",
+      "enabled": true
     }
   ]
 }

@@ -43,3 +43,10 @@ Build interfaces that are accessible, keyboard-first, layout-resilient, and clea
 - Consistent action verbs from button to toast (`Save` → `Saved`).
 - Errors state what failed and how to recover without apologizing. Empty states offer a concrete next action.
 - Separate groups with whitespace/alignment rather than middle-dot or em-dash clutter.
+
+### Modern Web Platform & Responsive Craft
+Synthesized from `GoogleChrome/modern-web-guidance` (Apache-2.0), `web.dev/learn/design` (CC-BY-4.0), and `google-gemini/demolab` (`gemini-frontend-design`, Apache-2.0):
+- **Check Baseline platform primitives first.** Prefer native `<dialog>`, Popover API, CSS Container Queries, `:has()`, `scroll-driven` / View Transitions, `text-wrap: balance`, and CSS logical properties (`margin-inline`, `padding-block`) over JS polyfills or brittle libraries. Pair newly available features with lightweight graceful fallbacks unless a custom browser-support policy says otherwise.
+- **Macro & micro layout resilience (`web.dev/learn/design`).** Combine page-level grids (macro) with intrinsic/container-aware components (micro). Query user/device capabilities via `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, `pointer`, and `hover`—never equate small screen = touch or large screen = mouse.
+- **3-size body discipline & format-fit openings (`gemini-frontend-design`).** Use ≤2 font families (rely on `tabular-nums` before adding a 3rd monospace font) and ≤3 body font-size steps below the hero (4th allowed for dense tables/dashboards). Open workspaces/docs/feeds directly into live content; when a hero is earned, use full-width/full-bleed composition with ≤25 words, one primary CTA, and no bottom KPI strip.
+- **Live accessibility verification.** Pair these preventive rules with **`a11y-debugging`** for Chrome DevTools MCP audits, Lighthouse triage, accessibility tree inspection, tap-target sizing, and keyboard-trap checks.

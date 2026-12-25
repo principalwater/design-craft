@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "synced_at": "2026-12-25T06:53:00Z",
+  "synced_at": "2026-12-25T10:20:09Z",
   "sources": {
     "vercel-web-interface-guidelines": {
       "kind": "git",
@@ -8,7 +8,7 @@
       "url": "https://github.com/vercel-labs/web-interface-guidelines",
       "sha": "434b7f91364665f2f733b310ec54809bf8f37937",
       "paths_sha256": "0ffe19d3aada744a56c893a911f4a06e0e9644a640b7d84b66fe7ef836503caa",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "voltagent-awesome-design-md": {
       "kind": "git",
@@ -16,7 +16,7 @@
       "url": "https://github.com/VoltAgent/awesome-design-md",
       "sha": "990a5dcc995de6690a4af28ad65c2cad0b2eb475",
       "paths_sha256": "74c71de19aa84884dfdb011bdec6905fe91c5bd77c6378b1bc0a2c0436ea2ea7",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "flohoeller-affectui": {
       "kind": "git",
@@ -24,7 +24,7 @@
       "url": "https://github.com/flohoeller/affectui",
       "sha": "7d3bca64e246ab1127ce4df414dcc8b0d1b179cd",
       "paths_sha256": "30454cc834c486163096c65226f45bd42bee78e3f4b2ec2deb3456db47b4fd41",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "prathameshagrawal-design-anti-slop": {
       "kind": "git",
@@ -32,7 +32,7 @@
       "url": "https://github.com/prathameshagrawal/design-anti-slop",
       "sha": "5937afd3cd2fd271d0655bf166c1e115dc817f4c",
       "paths_sha256": "196ad83a5b81a3c12d26a2418ddbff6eadd306d8dd1fc5c8ba7b84953a34f0ac",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "pbakaus-impeccable": {
       "kind": "git",
@@ -40,15 +40,15 @@
       "url": "https://github.com/pbakaus/impeccable",
       "sha": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
       "paths_sha256": "114d131814a033b2712a41a6efaacef7b0b1f7621753b04639f016bfff47558b",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "nextlevelbuilder-ui-ux-pro-max-skill": {
       "kind": "git",
       "component": "design-systems",
       "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "sha": "ff766afaf358fc23462bc1c59a0a94839bfcdee4",
+      "sha": "e9d49eefb2d06d74e558456a66f664bd4c3e9486",
       "paths_sha256": "5405a8a6eece3a6570ed256a2fbfa1bc59619823d876f92a2220a30a3d369def",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "leonxlnx-taste-skill": {
       "kind": "git",
@@ -56,7 +56,7 @@
       "url": "https://github.com/Leonxlnx/taste-skill",
       "sha": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "paths_sha256": "b0025f8012e14c7bbad9df70690d782f46cc09a372650046351a6fc3fd9f6570",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "leostehlik-no-slop-ui": {
       "kind": "git",
@@ -64,7 +64,7 @@
       "url": "https://github.com/LeoStehlik/no-slop-ui",
       "sha": "50a6a729f009597b3d1b992af475c455bec777ba",
       "paths_sha256": "fa21b5df751ac0444515ad9e686fc5bbdec285ece154d68c8a8890e2b920b398",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "anthropics-skills-frontend-design": {
       "kind": "git",
@@ -72,7 +72,7 @@
       "url": "https://github.com/anthropics/skills",
       "sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
       "paths_sha256": "b12183f908af392f3264e8e63ee118cfd00b725e5a4a4e4435afa28a2cbcb540",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "emilkowalski-skills": {
       "kind": "git",
@@ -80,7 +80,7 @@
       "url": "https://github.com/emilkowalski/skills",
       "sha": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "paths_sha256": "41b957ab4439d7a2ffc7d213bcbcf23751b1ba7700df17df4f9ae7383787a2e3",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "google-gemini-demolab": {
       "kind": "git",
@@ -88,28 +88,96 @@
       "url": "https://github.com/google-gemini/demolab",
       "sha": "19edd061dae1c4d792928177b7b8a16f0de8e7b6",
       "paths_sha256": "46937b5a13ad869fc712e7f08b20e54234936ba61c8b0ed92f31f2a43222d93a",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "apple-hig-layout": {
       "kind": "web-doc",
       "component": "apple-hig",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
       "content_sha256": "e279faed7dc1c29c44487f20a7355ccd2ed46b4804d8655c93a81aa56e030f36",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "apple-design-and-xcode-docs": {
       "kind": "xcode-doc",
       "component": "apple-hig",
       "url": "https://developer.apple.com/design/",
       "content_sha256": "905357c24fdf855f846a70a4d9296d42ac631d72a13db5111215c4c119415ab4",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
     },
     "material-3-canonical-layouts": {
       "kind": "web-doc",
       "component": "material-layouts",
       "url": "https://m3.material.io/foundations/layout/canonical-examples/overview",
       "content_sha256": "3035258bbaf7e292cd695aa38b57d23427ec44361c5cbd522c834902e38652e2",
-      "synced_at": "2026-12-25T06:53:00Z"
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-labs-code-design-md": {
+      "kind": "git",
+      "component": "design-systems",
+      "url": "https://github.com/google-labs-code/design.md",
+      "sha": "326ec860e51fce0241ce4d750df0fe880a374759",
+      "paths_sha256": "3b756a632c06b229ec2df1268ffd8de0f4e4c704c1518b29f588a30e5a321eff",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-labs-code-stitch-extract-design-md": {
+      "kind": "git",
+      "component": "design-systems",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "sha": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
+      "paths_sha256": "cb0695ff36bd9c81fa6c59dc22df1f743a898b12507a99b255ec806bf0a7c33f",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-labs-code-stitch-enhance-prompt": {
+      "kind": "git",
+      "component": "generative-media",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "sha": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
+      "paths_sha256": "cde8feba0764143ba3f6858fc84a7eb235a505ec4cec39273b6b57aff32197d5",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-chrome-modern-web-guidance": {
+      "kind": "git",
+      "component": "web-guidelines",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance",
+      "sha": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "paths_sha256": "780013ec9d95878c9205e8762249ea73edbb7de0b70c5a52bfd80e84c54e38b1",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "chrome-devtools-mcp-a11y-debugging": {
+      "kind": "git",
+      "component": "a11y-debugging",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "sha": "264c4c889c22aea63ea6f0b068f6f547ca756e43",
+      "paths_sha256": "767a136cb74ab18814571df8a6b4e03c6f1960991ff8f2d76dfd5635d9c5deb9",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "web-dev-learn-design": {
+      "kind": "web-doc",
+      "component": "web-guidelines",
+      "url": "https://web.dev/learn/design/welcome.md.txt",
+      "content_sha256": "8534ab3f6dcf78459428956482e00fe531ec6aa7fe2931866797b16210694b7f",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-cloud-nano-banana-guide": {
+      "kind": "web-doc",
+      "component": "generative-media",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana",
+      "content_sha256": "9f2e14db58881b92aca8eb4d4e32d7b528d8e4f3dab7080e1b2f6bd3486169d5",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-cloud-veo-3-1-guide": {
+      "kind": "web-doc",
+      "component": "generative-media",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1",
+      "content_sha256": "1647f1b136102a3a2d37e43310c1da7ae19b55436cd6086856f372ee3b1d1716",
+      "synced_at": "2026-12-25T10:20:09Z"
+    },
+    "google-design-ai-era-identity": {
+      "kind": "web-doc",
+      "component": "design-systems",
+      "url": "https://design.google/library/google-ai-era-visual-identity",
+      "content_sha256": "8928b67c58e87f397461323de4e52d72b785299a9a8a5b1d6e30746a38bb1e54",
+      "synced_at": "2026-12-25T10:20:09Z"
     }
   }
 }

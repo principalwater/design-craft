@@ -35,3 +35,8 @@ See [references/chart-and-diagram-rules.md](references/chart-and-diagram-rules.m
 1. Run a subtraction pass: delete redundant lines, borders, ticks, and legends; enlarge the subject.
 2. Verify spelling, units, arrow directions, endpoint labels, clipping, contrast, and exact numeric match to source data.
 3. Verify both Light and Dark themes (and mobile scaling where responsive).
+
+## Cross-References
+
+- **`generative-media`** — Nano Banana 3 cutouts/layer decomposition/editable SVGs, Veo 3.1 video transitions, and 2.5D parallax scenes when bespoke art genuinely beats plain SVG/tables
+- **`design-systems`** — exact `DESIGN.md` HEX tokens, hue-shifted accents, and consistent silhouette/contour geometry

@@ -35,6 +35,8 @@ EXPECTED_COMPONENTS = (
     "apple-hig",
     "material-layouts",
     "visual-storytelling",
+    "a11y-debugging",
+    "generative-media",
 )
 
 
@@ -90,7 +92,7 @@ class TestManifestsAndStructure(unittest.TestCase):
     def test_upstream_registry_and_lock(self) -> None:
         upstream = json.loads((REPO_ROOT / "upstream.json").read_text(encoding="utf-8"))
         sources = upstream.get("sources", [])
-        self.assertEqual(len(sources), 14, f"Expected 14 upstream sources, got {len(sources)}")
+        self.assertEqual(len(sources), 23, f"Expected 23 upstream sources, got {len(sources)}")
         valid_kinds = {"git", "web-doc", "xcode-doc"}
         seen_ids: set[str] = set()
         for src in sources:

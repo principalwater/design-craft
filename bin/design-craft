@@ -38,6 +38,8 @@ ALL_COMPONENTS = (
     "apple-hig",
     "material-layouts",
     "visual-storytelling",
+    "a11y-debugging",
+    "generative-media",
 )
 
 

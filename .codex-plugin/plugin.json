@@ -1,7 +1,7 @@
 {
   "name": "design-craft",
-  "version": "1.0.0",
-  "description": "Modular multi-harness UI/UX design plugin synthesizing 14 curated upstreams into 8 toggleable skills with SHA-pinned sync.",
+  "version": "1.1.0",
+  "description": "Modular multi-harness UI/UX design plugin synthesizing 23 curated upstreams into 10 toggleable skills with SHA-pinned sync.",
   "author": {
     "name": "design-craft contributors"
   },
@@ -22,8 +22,8 @@
   "skills": "./skills",
   "interface": {
     "displayName": "Design Craft",
-    "shortDescription": "Modular UI/UX design skills (8 toggleable components)",
-    "longDescription": "Synthesizes 14 curated design, typography, anti-slop, motion, design-system, Apple HIG, Material 3, and visual-storytelling upstreams into 8 lean, toggleable skills.",
+    "shortDescription": "Modular UI/UX design skills (10 toggleable components)",
+    "longDescription": "Synthesizes 23 curated design, typography, anti-slop, motion, design-system, Apple HIG, Material 3, visual-storytelling, a11y-debugging, and generative-media upstreams into 10 lean, toggleable skills.",
     "developerName": "design-craft contributors",
     "category": "Design",
     "capabilities": [
