@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "vercel-web-interface-guidelines",
+      "component": "web-guidelines",
+      "kind": "git",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines",
+      "cache_subdir": "web-interface-guidelines",
+      "paths": [
+        "AGENTS.md",
+        "command.md",
+        "README.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "voltagent-awesome-design-md",
+      "component": "design-systems",
+      "kind": "git",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "cache_subdir": "awesome-design-md",
+      "paths": [
+        "README.md",
+        "design-md/apple",
+        "design-md/linear.app",
+        "design-md/github",
+        "design-md/figma",
+        "design-md/clickhouse",
+        "design-md/anthropic"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "flohoeller-affectui",
+      "component": "motion-craft",
+      "kind": "git",
+      "url": "https://github.com/flohoeller/affectui",
+      "cache_subdir": "affectui",
+      "paths": [
+        "skills/affectui/SKILL.md",
+        "skills/affectui/checklist.md",
+        "README.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "prathameshagrawal-design-anti-slop",
+      "component": "anti-slop",
+      "kind": "git",
+      "url": "https://github.com/prathameshagrawal/design-anti-slop",
+      "cache_subdir": "design-anti-slop",
+      "paths": [
+        "README.md",
+        "skills/design-anti-slop/SKILL.md",
+        "skills/design-anti-slop/patterns/visual.md",
+        "skills/design-anti-slop/patterns/structural.md",
+        "skills/design-anti-slop/patterns/conceptual.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "pbakaus-impeccable",
+      "component": "anti-slop",
+      "kind": "git",
+      "url": "https://github.com/pbakaus/impeccable",
+      "cache_subdir": "impeccable",
+      "paths": [
+        "plugin/skills/impeccable/SKILL.md",
+        "plugin/skills/impeccable/reference/craft-floor.md",
+        "plugin/skills/impeccable/reference/operate.md",
+        "plugin/skills/impeccable/reference/audit.md",
+        "plugin/skills/impeccable/reference/critique-rubric.md"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "nextlevelbuilder-ui-ux-pro-max-skill",
+      "component": "design-systems",
+      "kind": "git",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "cache_subdir": "ui-ux-pro-max-skill",
+      "paths": [
+        ".claude/skills/ui-ux-pro-max/SKILL.md",
+        ".claude/skills/design-system/SKILL.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "leonxlnx-taste-skill",
+      "component": "anti-slop",
+      "kind": "git",
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "cache_subdir": "taste-skill",
+      "paths": [
+        "skills/taste-skill/SKILL.md",
+        "skills/taste-copywriting/SKILL.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "leostehlik-no-slop-ui",
+      "component": "anti-slop",
+      "kind": "git",
+      "url": "https://github.com/LeoStehlik/no-slop-ui",
+      "cache_subdir": "no-slop-ui",
+      "paths": [
+        "SKILL.md",
+        "references/banned-patterns.md",
+        "references/colour-palettes.md",
+        "references/stack-recipes.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "anthropics-skills-frontend-design",
+      "component": "web-guidelines",
+      "kind": "git",
+      "url": "https://github.com/anthropics/skills",
+      "cache_subdir": "anthropics-skills",
+      "paths": [
+        "skills/frontend-design/SKILL.md",
+        "skills/frontend-design/LICENSE.txt",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "emilkowalski-skills",
+      "component": "motion-craft",
+      "kind": "git",
+      "url": "https://github.com/emilkowalski/skills",
+      "cache_subdir": "emilkowalski-skills",
+      "paths": [
+        "ui-cheatsheet.md",
+        "performance-cheatsheet.md",
+        "skills/animate/SKILL.md",
+        "skills/animation-performance/SKILL.md",
+        "skills/mobile-native/SKILL.md",
+        "skills/apple-design/SKILL.md"
+      ],
+      "license": "MIT",
+      "enabled": true
+    },
+    {
+      "id": "google-gemini-demolab",
+      "component": "visual-storytelling",
+      "kind": "git",
+      "url": "https://github.com/google-gemini/demolab",
+      "cache_subdir": "google-gemini-demolab",
+      "paths": [
+        "skills/gemini-frontend-design/SKILL.md",
+        "skills/research-visuals/SKILL.md",
+        "skills/deep-research/SKILL.md",
+        "skills/nano-banana-parallax/SKILL.md"
+      ],
+      "license": "Apache-2.0",
+      "enabled": true
+    },
+    {
+      "id": "apple-hig-layout",
+      "component": "apple-hig",
+      "kind": "web-doc",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "markdown_url": "https://developer.apple.com/design/human-interface-guidelines/layout.md",
+      "cache_file": "docs/apple-hig-layout.md",
+      "paths": [
+        "docs/apple-hig-layout.md",
+        "docs/apple-hig-materials.md",
+        "docs/apple-hig-motion.md",
+        "docs/apple-hig-typography.md",
+        "docs/apple-hig-color.md",
+        "docs/apple-hig-accessibility.md"
+      ],
+      "license": "Proprietary-Reference-Only",
+      "enabled": true
+    },
+    {
+      "id": "apple-design-and-xcode-docs",
+      "component": "apple-hig",
+      "kind": "xcode-doc",
+      "url": "https://developer.apple.com/design/",
+      "paths": [
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/SwiftUI-Implementing-Liquid-Glass-Design.md",
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/AppKit-Implementing-Liquid-Glass-Design.md",
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/UIKit-Implementing-Liquid-Glass-Design.md",
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/WidgetKit-Implementing-Liquid-Glass-Design.md",
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/SwiftUI-New-Toolbar-Features.md",
+        "/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/AdditionalDocumentation/Swift-Charts-3D-Visualization.md"
+      ],
+      "license": "Proprietary-Reference-Only",
+      "enabled": true
+    },
+    {
+      "id": "material-3-canonical-layouts",
+      "component": "material-layouts",
+      "kind": "web-doc",
+      "url": "https://m3.material.io/foundations/layout/canonical-examples/overview",
+      "fetch_mode": "snapshot",
+      "cache_file": "docs/m3-canonical-layouts.md",
+      "paths": [
+        "docs/m3-canonical-layouts.md"
+      ],
+      "license": "CC-BY-4.0",
+      "enabled": true
+    }
+  ]
+}

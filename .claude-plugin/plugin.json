@@ -1,0 +1,23 @@
+{
+  "name": "design-craft",
+  "version": "1.0.0",
+  "description": "Modular multi-harness UI/UX design plugin synthesizing 14 curated upstreams into 8 toggleable skills with SHA-pinned sync.",
+  "author": {
+    "name": "design-craft contributors"
+  },
+  "homepage": "https://github.com/principalwater/design-craft",
+  "repository": "https://github.com/principalwater/design-craft",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "accessibility",
+    "motion",
+    "design-systems",
+    "hig",
+    "material-3",
+    "skills"
+  ],
+  "skills": "./skills"
+}

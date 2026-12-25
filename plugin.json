@@ -1,0 +1,20 @@
+{
+  "name": "design-craft",
+  "displayName": "Design Craft",
+  "version": "1.0.0",
+  "description": "Modular multi-harness UI/UX design plugin synthesizing 14 curated upstreams into 8 toggleable skills with SHA-pinned sync.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "design-craft contributors"
+  },
+  "homepage": "https://github.com/principalwater/design-craft",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/principalwater/design-craft.git"
+  },
+  "suggestedPrompts": [
+    "Audit this interface with design-taste and anti-slop for visual hierarchy, contrast, and layout polish.",
+    "Design an adaptive desktop, tablet, and mobile layout using apple-hig and material-layouts.",
+    "Refine component transitions and micro-interactions using motion-craft with reduced-motion support."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "design-craft",
+  "version": "1.0.0",
+  "description": "Modular multi-harness UI/UX design plugin synthesizing 14 curated upstreams into 8 toggleable skills with SHA-pinned sync.",
+  "author": {
+    "name": "design-craft contributors"
+  },
+  "homepage": "https://github.com/principalwater/design-craft",
+  "repository": "https://github.com/principalwater/design-craft",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "accessibility",
+    "motion",
+    "design-systems",
+    "hig",
+    "material-3",
+    "skills"
+  ],
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Design Craft",
+    "shortDescription": "Modular UI/UX design skills (8 toggleable components)",
+    "longDescription": "Synthesizes 14 curated design, typography, anti-slop, motion, design-system, Apple HIG, Material 3, and visual-storytelling upstreams into 8 lean, toggleable skills.",
+    "developerName": "design-craft contributors",
+    "category": "Design",
+    "capabilities": [
+      "Instructions"
+    ],
+    "defaultPrompt": [
+      "Audit this UI with design-taste and anti-slop.",
+      "Design an adaptive layout using apple-hig and material-layouts.",
+      "Polish transitions and states using motion-craft."
+    ],
+    "brandColor": "#6366F1"
+  }
+}

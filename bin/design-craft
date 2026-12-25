@@ -1,0 +1,745 @@
+#!/usr/bin/env python3
+"""CLI for managing the modular design-craft multi-harness plugin."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+COMPONENTS_DIR = REPO_ROOT / "components"
+SKILLS_DIR = REPO_ROOT / "skills"
+UPSTREAM_PATH = REPO_ROOT / "upstream.json"
+LOCK_PATH = REPO_ROOT / "UPSTREAM_LOCK.json"
+LOCAL_CONFIG_PATH = REPO_ROOT / "config.local.json"
+DEFAULT_CACHE_DIR = "/Volumes/t7_ssd/build-cache/design-craft-upstreams"
+DEFAULT_HARNESSES = ("agy", "codex", "claude", "pi")
+
+ALL_COMPONENTS = (
+    "design-taste",
+    "web-guidelines",
+    "anti-slop",
+    "motion-craft",
+    "design-systems",
+    "apple-hig",
+    "material-layouts",
+    "visual-storytelling",
+)
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def get_cache_dir() -> Path:
+    return Path(os.environ.get("DESIGN_CRAFT_CACHE_DIR", DEFAULT_CACHE_DIR))
+
+
+def load_json(path: Path, default: Any = None) -> Any:
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json_atomic(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(payload)
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def discover_components() -> list[str]:
+    if not COMPONENTS_DIR.exists():
+        return []
+    found = [p.name for p in COMPONENTS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").exists()]
+    ordered = [c for c in ALL_COMPONENTS if c in found]
+    extras = sorted(c for c in found if c not in ordered)
+    return ordered + extras
+
+
+def load_local_config() -> dict[str, Any]:
+    cfg = load_json(LOCAL_CONFIG_PATH, default={})
+    if not isinstance(cfg, dict):
+        return {"disabled": []}
+    disabled = cfg.get("disabled", [])
+    if not isinstance(disabled, list):
+        disabled = []
+    return {"disabled": sorted(set(str(x) for x in disabled))}
+
+
+def save_local_config(cfg: dict[str, Any]) -> None:
+    save_json_atomic(LOCAL_CONFIG_PATH, {"disabled": sorted(set(cfg.get("disabled", [])))})
+
+
+def is_component_enabled(component: str) -> bool:
+    link = SKILLS_DIR / component
+    return link.is_symlink() and link.resolve() == (COMPONENTS_DIR / component).resolve()
+
+
+def load_upstreams() -> list[dict[str, Any]]:
+    data = load_json(UPSTREAM_PATH, default={"sources": []})
+    if isinstance(data, dict):
+        return list(data.get("sources", []))
+    if isinstance(data, list):
+        return data
+    return []
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    components = discover_components()
+    upstreams = load_upstreams()
+    by_comp: dict[str, list[str]] = {}
+    for src in upstreams:
+        comp = src.get("component", "")
+        by_comp.setdefault(comp, []).append(src.get("id", "unknown"))
+
+    rows = []
+    for comp in components:
+        enabled = is_component_enabled(comp)
+        rows.append(
+            {
+                "component": comp,
+                "enabled": enabled,
+                "upstreams": by_comp.get(comp, []),
+            }
+        )
+
+    if args.json:
+        print(json.dumps({"components": rows}, indent=2))
+        return 0
+
+    if not rows:
+        print("No components found under components/.")
+        return 0
+
+    width = max(len(r["component"]) for r in rows)
+    print(f"{'COMPONENT':<{width}}  STATE     UPSTREAMS")
+    print(f"{'-' * width}  --------  ---------")
+    for r in rows:
+        state = "enabled" if r["enabled"] else "disabled"
+        sources = ", ".join(r["upstreams"]) if r["upstreams"] else "-"
+        print(f"{r['component']:<{width}}  {state:<8}  {sources}")
+    return 0
+
+
+def cmd_enable(args: argparse.Namespace) -> int:
+    component = args.component
+    target_dir = COMPONENTS_DIR / component
+    if not (target_dir / "SKILL.md").exists():
+        print(f"Error: unknown component '{component}' (missing {target_dir / 'SKILL.md'})", file=sys.stderr)
+        return 1
+
+    SKILLS_DIR.mkdir(parents=True, exist_ok=True)
+    link = SKILLS_DIR / component
+    rel_target = Path("..") / "components" / component
+
+    if link.is_symlink():
+        if os.readlink(link) == str(rel_target):
+            changed = False
+        else:
+            link.unlink()
+            link.symlink_to(rel_target)
+            changed = True
+    elif link.exists():
+        print(f"Error: {link} exists and is not a symlink; refusing to overwrite.", file=sys.stderr)
+        return 1
+    else:
+        link.symlink_to(rel_target)
+        changed = True
+
+    cfg = load_local_config()
+    if component in cfg["disabled"]:
+        cfg["disabled"].remove(component)
+        save_local_config(cfg)
+
+    status = "Enabled" if changed else "Already enabled"
+    print(f"{status}: {component} ({link} -> {rel_target})")
+    return 0
+
+
+def cmd_disable(args: argparse.Namespace) -> int:
+    component = args.component
+    target_dir = COMPONENTS_DIR / component
+    if not (target_dir / "SKILL.md").exists():
+        print(f"Error: unknown component '{component}' (missing {target_dir / 'SKILL.md'})", file=sys.stderr)
+        return 1
+
+    link = SKILLS_DIR / component
+    if link.is_symlink():
+        link.unlink()
+        changed = True
+    elif link.exists():
+        print(f"Error: {link} exists and is not a symlink; refusing to delete.", file=sys.stderr)
+        return 1
+    else:
+        changed = False
+
+    cfg = load_local_config()
+    if component not in cfg["disabled"]:
+        cfg["disabled"].append(component)
+        save_local_config(cfg)
+
+    status = "Disabled" if changed else "Already disabled"
+    print(f"{status}: {component}")
+    return 0
+
+
+class SimpleMarkdownHTMLParser(HTMLParser):
+    """Minimal stdlib HTML -> Markdown converter for web documentation drift checks."""
+
+    SKIP_TAGS = {"script", "style", "noscript", "svg", "nav", "footer", "header"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._out: list[str] = []
+        self._in_pre = False
+        self._in_code = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in self.SKIP_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth > 0:
+            return
+        if t in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            level = int(t[1])
+            self._out.append(f"\n\n{'#' * level} ")
+        elif t in {"p", "div", "section", "article", "blockquote", "tr"}:
+            self._out.append("\n\n")
+        elif t == "br":
+            self._out.append("\n")
+        elif t == "li":
+            self._out.append("\n- ")
+        elif t == "pre":
+            self._in_pre = True
+            self._out.append("\n\n```\n")
+        elif t == "code" and not self._in_pre:
+            self._in_code = True
+            self._out.append("`")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if self._skip_depth > 0:
+            return
+        if t == "pre":
+            self._in_pre = False
+            self._out.append("\n```\n\n")
+        elif t == "code" and self._in_code:
+            self._in_code = False
+            self._out.append("`")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        if self._in_pre:
+            self._out.append(data)
+        else:
+            collapsed = re.sub(r"\s+", " ", data)
+            if collapsed:
+                self._out.append(collapsed)
+
+    def get_markdown(self) -> str:
+        text = html.unescape("".join(self._out))
+        lines = [line.rstrip() for line in text.splitlines()]
+        cleaned = "\n".join(lines)
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+        return cleaned + "\n" if cleaned else ""
+
+
+def html_to_markdown(raw_html: str) -> str:
+    parser = SimpleMarkdownHTMLParser()
+    parser.feed(raw_html)
+    parser.close()
+    return parser.get_markdown()
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def hash_paths(root: Path, rel_paths: list[str]) -> str:
+    hasher = hashlib.sha256()
+    candidates: list[tuple[str, Path]] = []
+    if not rel_paths:
+        rel_paths = ["."]
+    for rp in rel_paths:
+        full = (root / rp).resolve() if not os.path.isabs(rp) else Path(rp)
+        if not full.exists():
+            hasher.update(f"MISSING:{rp}\n".encode("utf-8"))
+            continue
+        if full.is_file():
+            candidates.append((rp, full))
+        elif full.is_dir():
+            for child in sorted(p for p in full.rglob("*") if p.is_file() and ".git" not in p.parts):
+                label = str(child.relative_to(full.parent if rp != "." else root))
+                candidates.append((label, child))
+    for label, fpath in sorted(candidates, key=lambda item: item[0]):
+        hasher.update(f"FILE:{label}\n".encode("utf-8"))
+        hasher.update(fpath.read_bytes())
+        hasher.update(b"\n")
+    return hasher.hexdigest()
+
+
+def resolve_git_cache_path(cache_dir: Path, source: dict[str, Any]) -> Path:
+    src_id = source["id"]
+    candidates = []
+    if source.get("cache_subdir"):
+        candidates.append(cache_dir / str(source["cache_subdir"]))
+    candidates.extend([
+        cache_dir / src_id,
+        cache_dir / "repos" / src_id,
+    ])
+    url = source.get("url", "")
+    repo_name = url.rstrip("/").split("/")[-1].removesuffix(".git")
+    if repo_name:
+        candidates.append(cache_dir / repo_name)
+        candidates.append(cache_dir / "repos" / repo_name)
+    for cand in candidates:
+        if (cand / ".git").exists():
+            return cand
+    if source.get("cache_subdir"):
+        return cache_dir / str(source["cache_subdir"])
+    return cache_dir / "repos" / src_id
+
+
+def run_cmd(cmd: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        text=True,
+        capture_output=True,
+        check=check,
+    )
+
+
+def fetch_web_doc(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "design-craft-sync/1.0 (+https://github.com/principalwater/design-craft)",
+            "Accept": "text/markdown,text/plain;q=0.9,text/html;q=0.8,*/*;q=0.7",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        content_type = (resp.headers.get("Content-Type") or "").lower()
+    text = raw.decode("utf-8", errors="replace")
+    is_markdown = "markdown" in content_type or url.lower().endswith(".md")
+    if not is_markdown and ("html" in content_type or text.lstrip().lower().startswith(("<!doctype", "<html"))):
+        return html_to_markdown(text)
+    return text
+
+
+def resolve_xcode_paths(source: dict[str, Any]) -> list[Path]:
+    raw_paths = list(source.get("paths") or [])
+    if not raw_paths and source.get("url"):
+        raw_paths = [source["url"]]
+    resolved: list[Path] = []
+    for p in raw_paths:
+        if p.startswith("file://"):
+            p = p.removeprefix("file://")
+        path_obj = Path(os.path.expanduser(p))
+        if not path_obj.exists():
+            try:
+                dev = run_cmd(["xcode-select", "-p"], check=False).stdout.strip()
+                if dev:
+                    alt = Path(dev) / p.lstrip("/")
+                    if alt.exists():
+                        path_obj = alt
+            except OSError:
+                pass
+        resolved.append(path_obj)
+    return resolved
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    sources = load_upstreams()
+    if args.component:
+        sources = [s for s in sources if s.get("component") == args.component]
+        if not sources:
+            print(f"Error: no upstreams mapped to component '{args.component}'", file=sys.stderr)
+            return 1
+
+    cache_dir = get_cache_dir()
+    lock = load_json(LOCK_PATH, default={"schema_version": 1, "sources": {}})
+    if not isinstance(lock, dict):
+        lock = {"schema_version": 1, "sources": {}}
+    locked_sources: dict[str, Any] = lock.setdefault("sources", {})
+
+    drift_found = False
+    errors_found = False
+    updated = False
+    now = utc_now_iso()
+
+    for src in sources:
+        src_id = src["id"]
+        kind = src.get("kind", "")
+        if not src.get("enabled", True):
+            print(f"[skip] {src_id} (disabled)")
+            continue
+
+        prev = locked_sources.get(src_id, {})
+
+        if kind == "git":
+            repo_dir = resolve_git_cache_path(cache_dir, src)
+            url = src["url"]
+            paths = list(src.get("paths") or [])
+            try:
+                if args.check:
+                    if not prev.get("sha"):
+                        print(f"[drift] {src_id}: missing lock sha")
+                        drift_found = True
+                        continue
+                    if (repo_dir / ".git").exists():
+                        head = run_cmd(["git", "rev-parse", "HEAD"], cwd=repo_dir).stdout.strip()
+                        if head != prev["sha"]:
+                            print(f"[drift] {src_id}: local HEAD {head[:12]} != lock {prev['sha'][:12]}")
+                            drift_found = True
+                        else:
+                            print(f"[ok]    {src_id}: {head[:12]}")
+                    else:
+                        remote = run_cmd(["git", "ls-remote", url, "HEAD"], check=False)
+                        if remote.returncode == 0 and remote.stdout.strip():
+                            remote_sha = remote.stdout.split()[0]
+                            if remote_sha != prev["sha"]:
+                                print(f"[drift] {src_id}: remote HEAD {remote_sha[:12]} != lock {prev['sha'][:12]}")
+                                drift_found = True
+                            else:
+                                print(f"[ok]    {src_id}: {remote_sha[:12]} (remote)")
+                        else:
+                            print(f"[warn]  {src_id}: cache missing and remote unreachable; locked at {prev['sha'][:12]}")
+                else:
+                    repo_dir.parent.mkdir(parents=True, exist_ok=True)
+                    if (repo_dir / ".git").exists():
+                        run_cmd(["git", "fetch", "--depth", "1", "origin"], cwd=repo_dir)
+                        run_cmd(["git", "reset", "--hard", "FETCH_HEAD"], cwd=repo_dir)
+                    else:
+                        run_cmd(["git", "clone", "--depth", "1", url, str(repo_dir)])
+                    head = run_cmd(["git", "rev-parse", "HEAD"], cwd=repo_dir).stdout.strip()
+                    paths_hash = hash_paths(repo_dir, paths)
+                    locked_sources[src_id] = {
+                        "kind": kind,
+                        "component": src.get("component"),
+                        "url": url,
+                        "sha": head,
+                        "paths_sha256": paths_hash,
+                        "synced_at": now,
+                    }
+                    updated = True
+                    print(f"[sync]  {src_id}: {head[:12]}")
+            except subprocess.CalledProcessError as exc:
+                print(f"[error] {src_id}: git failed: {exc.stderr.strip()}", file=sys.stderr)
+                errors_found = True
+
+        elif kind == "web-doc":
+            url = src.get("markdown_url") or src["url"]
+            fetch_mode = src.get("fetch_mode", "live")
+            if src.get("cache_file"):
+                cached_md = cache_dir / str(src["cache_file"])
+            else:
+                cached_md = cache_dir / "web-docs" / f"{src_id}.md"
+            try:
+                if fetch_mode == "snapshot":
+                    if not cached_md.exists():
+                        if args.check and prev.get("content_sha256"):
+                            print(f"[warn]  {src_id}: snapshot missing; locked at {prev['content_sha256'][:12]}")
+                            continue
+                        print(f"[error] {src_id}: snapshot file missing: {cached_md}", file=sys.stderr)
+                        errors_found = True
+                        continue
+                    digest = sha256_bytes(cached_md.read_bytes())
+                    if args.check:
+                        if not prev.get("content_sha256"):
+                            print(f"[drift] {src_id}: missing lock content_sha256")
+                            drift_found = True
+                        elif digest != prev["content_sha256"]:
+                            print(f"[drift] {src_id}: snapshot {digest[:12]} != lock {prev['content_sha256'][:12]}")
+                            drift_found = True
+                        else:
+                            print(f"[ok]    {src_id}: {digest[:12]} (snapshot)")
+                    else:
+                        locked_sources[src_id] = {
+                            "kind": kind,
+                            "component": src.get("component"),
+                            "url": src["url"],
+                            "content_sha256": digest,
+                            "synced_at": now,
+                        }
+                        updated = True
+                        print(f"[sync]  {src_id}: {digest[:12]} (snapshot)")
+                elif args.check:
+                    if not prev.get("content_sha256"):
+                        print(f"[drift] {src_id}: missing lock content_sha256")
+                        drift_found = True
+                        continue
+                    try:
+                        md = fetch_web_doc(url)
+                        digest = sha256_bytes(md.encode("utf-8"))
+                        if digest != prev["content_sha256"]:
+                            print(f"[drift] {src_id}: live {digest[:12]} != lock {prev['content_sha256'][:12]}")
+                            drift_found = True
+                        else:
+                            print(f"[ok]    {src_id}: {digest[:12]}")
+                    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                        if cached_md.exists():
+                            digest = sha256_bytes(cached_md.read_bytes())
+                            state = "ok" if digest == prev["content_sha256"] else "drift"
+                            if state == "drift":
+                                drift_found = True
+                            print(f"[{state}] {src_id}: {digest[:12]} (cached; live fetch failed: {exc})")
+                        else:
+                            print(f"[warn]  {src_id}: live fetch failed ({exc}); locked at {prev['content_sha256'][:12]}")
+                else:
+                    md = fetch_web_doc(url)
+                    digest = sha256_bytes(md.encode("utf-8"))
+                    cached_md.parent.mkdir(parents=True, exist_ok=True)
+                    cached_md.write_text(md, encoding="utf-8")
+                    locked_sources[src_id] = {
+                        "kind": kind,
+                        "component": src.get("component"),
+                        "url": url,
+                        "content_sha256": digest,
+                        "synced_at": now,
+                    }
+                    updated = True
+                    print(f"[sync]  {src_id}: {digest[:12]}")
+            except Exception as exc:
+                print(f"[error] {src_id}: web-doc failed: {exc}", file=sys.stderr)
+                errors_found = True
+
+        elif kind == "xcode-doc":
+            paths = resolve_xcode_paths(src)
+            existing = [p for p in paths if p.exists()]
+            if not existing:
+                if args.check and prev.get("content_sha256"):
+                    print(f"[warn]  {src_id}: Xcode docs not found on host; locked at {prev['content_sha256'][:12]}")
+                else:
+                    print(f"[error] {src_id}: Xcode doc path(s) not found: {[str(p) for p in paths]}", file=sys.stderr)
+                    errors_found = True
+                continue
+            hasher = hashlib.sha256()
+            for p in existing:
+                if p.is_file():
+                    hasher.update(p.name.encode("utf-8"))
+                    hasher.update(p.read_bytes())
+                elif p.is_dir():
+                    hasher.update(hash_paths(p, ["."]).encode("utf-8"))
+            digest = hasher.hexdigest()
+            if args.check:
+                if not prev.get("content_sha256"):
+                    print(f"[drift] {src_id}: missing lock content_sha256")
+                    drift_found = True
+                elif digest != prev["content_sha256"]:
+                    print(f"[drift] {src_id}: local {digest[:12]} != lock {prev['content_sha256'][:12]}")
+                    drift_found = True
+                else:
+                    print(f"[ok]    {src_id}: {digest[:12]}")
+            else:
+                locked_sources[src_id] = {
+                    "kind": kind,
+                    "component": src.get("component"),
+                    "url": src.get("url", ""),
+                    "content_sha256": digest,
+                    "synced_at": now,
+                }
+                updated = True
+                print(f"[sync]  {src_id}: {digest[:12]}")
+        else:
+            print(f"[error] {src_id}: unknown kind '{kind}'", file=sys.stderr)
+            errors_found = True
+
+    if updated and not args.check:
+        lock["schema_version"] = 1
+        lock["synced_at"] = now
+        save_json_atomic(LOCK_PATH, lock)
+        print(f"Updated {LOCK_PATH.name}")
+
+    if errors_found or drift_found:
+        return 1
+    return 0
+
+
+def install_agy() -> bool:
+    plugins_dir = Path(os.environ.get("AGY_PLUGINS_DIR", str(Path.home() / ".gemini" / "config" / "plugins")))
+    plugins_dir.mkdir(parents=True, exist_ok=True)
+    link = plugins_dir / "design-craft"
+    if link.is_symlink():
+        if link.resolve() == REPO_ROOT.resolve():
+            print(f"[agy]    Already linked: {link} -> {REPO_ROOT}")
+            return True
+        link.unlink()
+    elif link.exists():
+        print(f"[agy]    Error: {link} exists and is not a symlink", file=sys.stderr)
+        return False
+    link.symlink_to(REPO_ROOT)
+    print(f"[agy]    Linked: {link} -> {REPO_ROOT}")
+    return True
+
+
+def install_pi() -> bool:
+    settings_path = Path(
+        os.environ.get("PI_SETTINGS_PATH", str(Path.home() / ".pi" / "profiles" / "personal" / "settings.json"))
+    )
+    if not settings_path.exists():
+        print(f"[pi]     Error: settings file not found: {settings_path}", file=sys.stderr)
+        return False
+    settings = load_json(settings_path)
+    if not isinstance(settings, dict):
+        print(f"[pi]     Error: invalid JSON object in {settings_path}", file=sys.stderr)
+        return False
+    packages = settings.get("packages")
+    if packages is None:
+        packages = []
+        settings["packages"] = packages
+    if not isinstance(packages, list):
+        print(f"[pi]     Error: 'packages' is not a list in {settings_path}", file=sys.stderr)
+        return False
+    repo_str = str(REPO_ROOT)
+    if repo_str in packages:
+        print(f"[pi]     Already registered in {settings_path}")
+        return True
+    packages.append(repo_str)
+    save_json_atomic(settings_path, settings)
+    print(f"[pi]     Added {repo_str} to {settings_path}")
+    return True
+
+
+def install_claude() -> bool:
+    claude = shutil.which("claude")
+    if not claude:
+        print("[claude] Error: 'claude' CLI not found on PATH", file=sys.stderr)
+        return False
+    mp_list = run_cmd([claude, "plugin", "marketplace", "list"], check=False)
+    if "design-craft" in mp_list.stdout:
+        mp_res = run_cmd([claude, "plugin", "marketplace", "update", "design-craft"], check=False)
+    else:
+        mp_res = run_cmd([claude, "plugin", "marketplace", "add", str(REPO_ROOT)], check=False)
+    if mp_res.returncode != 0:
+        print(f"[claude] Error managing marketplace: {(mp_res.stderr or mp_res.stdout).strip()}", file=sys.stderr)
+        return False
+
+    inst_list = run_cmd([claude, "plugin", "list"], check=False)
+    if "design-craft@design-craft" in inst_list.stdout:
+        res = run_cmd([claude, "plugin", "update", "design-craft@design-craft"], check=False)
+        action = "Updated"
+    else:
+        res = run_cmd([claude, "plugin", "install", "design-craft@design-craft"], check=False)
+        action = "Installed"
+    if res.returncode != 0:
+        print(f"[claude] Error installing plugin: {(res.stderr or res.stdout).strip()}", file=sys.stderr)
+        return False
+    print(f"[claude] {action}: design-craft@design-craft")
+    return True
+
+
+def install_codex() -> bool:
+    codex = shutil.which("codex")
+    if not codex:
+        print("[codex]  Error: 'codex' CLI not found on PATH", file=sys.stderr)
+        return False
+    mp_list = run_cmd([codex, "plugin", "marketplace", "list"], check=False)
+    if "design-craft" not in mp_list.stdout:
+        mp_res = run_cmd([codex, "plugin", "marketplace", "add", str(REPO_ROOT)], check=False)
+        if mp_res.returncode != 0:
+            print(f"[codex]  Error adding marketplace: {(mp_res.stderr or mp_res.stdout).strip()}", file=sys.stderr)
+            return False
+    res = run_cmd([codex, "plugin", "add", "design-craft@design-craft"], check=False)
+    if res.returncode != 0:
+        print(f"[codex]  Error installing plugin: {(res.stderr or res.stdout).strip()}", file=sys.stderr)
+        return False
+    print("[codex]  Installed: design-craft@design-craft")
+    return True
+
+
+def cmd_install(args: argparse.Namespace) -> int:
+    raw = args.harnesses or ",".join(DEFAULT_HARNESSES)
+    harnesses = [h.strip().lower() for h in raw.split(",") if h.strip()]
+    invalid = [h for h in harnesses if h not in DEFAULT_HARNESSES]
+    if invalid:
+        print(f"Error: unknown harness(es): {', '.join(invalid)}", file=sys.stderr)
+        return 1
+
+    handlers = {
+        "agy": install_agy,
+        "pi": install_pi,
+        "claude": install_claude,
+        "codex": install_codex,
+    }
+    ok = True
+    for h in harnesses:
+        if not handlers[h]():
+            ok = False
+    return 0 if ok else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="design-craft",
+        description="Manage modular design-craft skills, upstream sync, and multi-harness installation.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_list = sub.add_parser("list", help="List all components, state, and mapped upstreams.")
+    p_list.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_list.set_defaults(func=cmd_list)
+
+    p_enable = sub.add_parser("enable", help="Enable a component by symlinking skills/<component>.")
+    p_enable.add_argument("component", help="Component ID.")
+    p_enable.set_defaults(func=cmd_enable)
+
+    p_disable = sub.add_parser("disable", help="Disable a component by unlinking skills/<component>.")
+    p_disable.add_argument("component", help="Component ID.")
+    p_disable.set_defaults(func=cmd_disable)
+
+    p_sync = sub.add_parser("sync", help="Sync or drift-check upstream sources.")
+    p_sync.add_argument("--component", help="Limit sync/check to upstreams mapped to this component.")
+    p_sync.add_argument("--check", action="store_true", help="Check lockfile drift without modifying files.")
+    p_sync.set_defaults(func=cmd_sync)
+
+    p_install = sub.add_parser("install", help="Register design-craft natively across agent harnesses.")
+    p_install.add_argument(
+        "--harnesses",
+        default=",".join(DEFAULT_HARNESSES),
+        help="Comma-separated list of harnesses (agy,codex,claude,pi).",
+    )
+    p_install.set_defaults(func=cmd_install)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
