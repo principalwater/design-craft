@@ -57,11 +57,13 @@ def load_json(path: Path, default: Any = None) -> Any:
 
 def save_json_atomic(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    orig_mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     payload = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(payload)
+        os.chmod(tmp_name, orig_mode)
         os.replace(tmp_name, path)
     except Exception:
         try:
@@ -660,6 +662,33 @@ def install_claude() -> bool:
     return True
 
 
+def sync_codex_cache_skills() -> int:
+    codex_cache_base = Path.home() / ".codex" / "plugins" / "cache" / "design-craft" / "design-craft"
+    if not codex_cache_base.is_dir():
+        return 0
+    enabled = [c for c in discover_components() if is_component_enabled(c)]
+    synced_dirs = 0
+    for version_dir in sorted(p for p in codex_cache_base.iterdir() if p.is_dir()):
+        dst_skills = version_dir / "skills"
+        dst_skills.mkdir(parents=True, exist_ok=True)
+        for existing in list(dst_skills.iterdir()):
+            if existing.name not in enabled:
+                if existing.is_symlink() or existing.is_file():
+                    existing.unlink()
+                elif existing.is_dir():
+                    shutil.rmtree(existing)
+        for comp in enabled:
+            src_comp = COMPONENTS_DIR / comp
+            dst_comp = dst_skills / comp
+            if dst_comp.is_symlink() or dst_comp.is_file():
+                dst_comp.unlink()
+            elif dst_comp.is_dir():
+                shutil.rmtree(dst_comp)
+            shutil.copytree(src_comp, dst_comp)
+        synced_dirs += 1
+    return synced_dirs
+
+
 def install_codex() -> bool:
     codex = shutil.which("codex")
     if not codex:
@@ -675,7 +704,9 @@ def install_codex() -> bool:
     if res.returncode != 0:
         print(f"[codex]  Error installing plugin: {(res.stderr or res.stdout).strip()}", file=sys.stderr)
         return False
-    print("[codex]  Installed: design-craft@design-craft")
+    # Codex skips symlinks when copying plugin trees into cache; materialize enabled skills.
+    synced = sync_codex_cache_skills()
+    print(f"[codex]  Installed: design-craft@design-craft (materialized enabled skills in {synced} cache dir(s))")
     return True
 
 
